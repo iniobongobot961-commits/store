@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1e1f20">
+<title>Store</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ecebe7;--card:#fff;--ink:#1e1f20;--mut:#66675f;--line:#d6d4cd;--y:#ffc61a;--dk:#1e1f20;--ok:#1d7a46;--bad:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Narrow",Archivo,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,6vw,40px)}h2{font-size:26px}h3{font-size:20px}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 16px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.btn{background:var(--y);color:var(--dk);font-weight:800}
+.btn:disabled{opacity:.5}a.btn{display:grid;place-items:center;min-height:44px;border-radius:10px;text-decoration:none}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:600}
+.link{background:none;color:var(--ink);text-decoration:underline;padding:0;min-height:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.mut{color:var(--mut)}.sm{font-size:14px}.b{font-weight:800}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}label.f>*:not(span){color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:center}.chk input{width:22px;min-height:22px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.stack{display:grid;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}@media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:8px}.prod{padding:10px}.prod h3{font-size:17px}.prod .money[style]{font-size:17px!important}.qty button{width:36px}.qty input{width:48px}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;align-items:start}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.code{font-family:"Archivo Narrow",sans-serif;font-size:32px;letter-spacing:.14em;background:var(--y);color:var(--dk);padding:4px 14px;border-radius:8px;display:inline-block}
+.msg{padding:10px 12px;border-radius:10px;font-weight:600}.msg.ok{background:#dff3e7;color:var(--ok)}.msg.bad{background:#fde3e0;color:var(--bad)}
+.money{white-space:nowrap;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table.st{font-size:14px}.st thead{display:none}.st tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.st td{border:0;padding:2px 0;display:flex;justify-content:space-between;gap:12px}.st td::before{content:attr(data-l);color:var(--mut);font-size:13px}.st td.n{text-align:right}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--dk);color:#eeede9;position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Archivo Narrow",Archivo,sans-serif;font-size:21px;color:#eeede9;text-decoration:none;overflow:hidden}.logo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:420px){.logo{font-size:18px}nav.top a{padding:8px 7px}}
+.logo i{width:30px;height:30px;background:var(--y);border-radius:6px;display:grid;place-items:center;flex:none}
+nav.top{display:flex;gap:4px}nav.top a{color:#bdbcb5;text-decoration:none;padding:8px 10px;border-radius:8px;font-weight:600;font-size:15px}nav.top a.on{color:var(--dk);background:var(--y)}
+</style>
+<header><div class="wrap">
+ <a class="logo" href="#"><i><svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 15h14M4 15V8l5-4 5 4v7" stroke="#1e1f20" stroke-width="2.2" fill="none"/></svg></i><span id="sName">Store</span></a>
+ <nav class="top"><a href="#" data-r="shop">Shop</a><a href="#track" data-r="track">Track</a><a href="#trade" data-r="trade">Trade</a></nav>
+</div></header>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10;display:grid;align-items:end;justify-items:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:min(600px,100%);max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:20;background:var(--dk);color:#eeede9;padding:12px 16px;border-radius:12px;font-weight:600;max-width:90vw}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--dk);color:#eeede9;padding:12px 0;z-index:6}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.prod{display:flex;flex-direction:column;gap:8px}
+.pic{aspect-ratio:4/3;border-radius:10px;background:linear-gradient(135deg,#d9d6cc,#bdb9ad);display:grid;place-items:center;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:42px;padding:0;background:var(--bg);color:var(--ink);font-weight:800}.qty input{width:70px;text-align:center;padding:4px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.chips button{flex:none;background:var(--card);border:1.5px solid var(--line);color:var(--ink);min-height:38px;font-weight:600}.chips button.on{background:var(--dk);color:#fff;border-color:var(--dk)}
+.line{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}.opt input{width:auto;min-height:auto;margin-top:5px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:12px 0}.tabs button{flex:none;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:700}.tabs button.on{background:var(--dk);color:#fff;border-color:var(--dk)}
+.acct{background:var(--dk);color:#eeede9;border-radius:16px;padding:18px;display:grid;gap:12px}.acct .big{font-family:"Archivo Narrow";font-size:clamp(34px,8vw,46px);line-height:1}
+.meter{height:10px;border-radius:6px;background:#3a3c3e;overflow:hidden}.meter i{display:block;height:100%;background:var(--y)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi b{display:block;font-family:"Archivo Narrow";font-size:clamp(24px,5vw,32px);line-height:1.15}
+.slip{border:2px dashed var(--line);border-radius:12px;padding:12px}
+main{padding:18px 0 110px}
+</style>
+<main id="main" class="wrap"><p class="mut">Loading…</p></main>
+<div class="bar" id="cartBar" hidden><div class="wrap"><div><b id="cartN"></b><div class="sm money" id="cartT"></div></div><button class="btn" id="goCheck">Cart &amp; checkout</button></div></div>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<footer class="wrap sm mut" style="padding-bottom:90px"><a href="#staff" class="mut">Staff login</a></footer>
+
+<script>
+{
+// ======= SETTINGS: paste your Worker address here =======
+const API="https://store-server.iniobongobot961.workers.dev";
+// =========================================================
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const N=n=>"₦"+Math.round(+n||0).toLocaleString("en-NG");
+const store={get(k,d){try{const v=localStorage.getItem("st_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("st_"+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem("st_"+k)}catch(e){}}};
+const toast=m=>{document.querySelectorAll(".toast").forEach(t=>t.remove());const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
+const when=t=>new Date(t).toLocaleString("en-NG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const day=t=>new Date(t).toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"});
+async function api(path,body,tok){
+ const r=await fetch(API+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",...(tok?{Authorization:"Bearer "+tok}:{})},body:body?JSON.stringify(body):undefined});
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok){const e=new Error(j.error||"Network problem. Check your connection.");e.status=r.status;throw e}return j}
+const sheet=h=>{$("panel").innerHTML=h;$("sheet").hidden=false;$("panel").scrollTop=0};
+const close=()=>{$("sheet").hidden=true};
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.closest("[data-x]"))close()});
+const STAT={pending_pay:["Awaiting payment","#eee","#555"],new:["Awaiting release","#ffe8a3","#5a4300"],out:["Out for delivery","#cfe3ff","#0b3a75"],done:["Completed","#cdeed9","#0f5130"],ret:["Returned","#ffd6d2","#7a1b13"],cancel:["Cancelled","#e4e4e4","#555"]};
+const stTag=s=>{const t=STAT[s]||[s,"#eee","#333"];return `<span class="tag" style="background:${t[1]};color:${t[2]}">${t[0]}</span>`};
+const payTag=o=>o.paid?`<span class="tag" style="background:#cdeed9;color:#0f5130">${o.pay_how==="On credit"?"On credit":"Paid"+(o.pay_how?" · "+esc(o.pay_how):"")}</span>`:`<span class="tag" style="background:#ffd6d2;color:#7a1b13">Not paid</span>`;
+const itemsHtml=o=>o.items.map(i=>`<div class="line sm"><span>${i.q} × ${esc(i.name)}${i.unit?` <span class="mut">(${esc(i.unit)})</span>`:""}</span><span class="money">${N(i.q*i.price)}</span></div>`).join("");
+const imgUrl=p=>p.img?`${API}/img/${p.id}?v=${p.img}`:"";
+const ICON=`<svg width="54" height="54" viewBox="0 0 48 48"><path d="M14 10h20l4 28H10z" fill="#8c877a"/><path d="M14 10h20l-2 6H16z" fill="#a8a294"/></svg>`;
+const waLink=(t)=>"https://wa.me/?text="+encodeURIComponent(t);
+const opts=(list,sel,lab=x=>x.name)=>list.map(x=>`<option value="${x.id}"${+sel===x.id?" selected":""}>${esc(lab(x))}</option>`).join("");
+let INFO={store:{name:"Store"},outlets:[],areas:[]},PRODS=[],route="shop";
+let cart=store.get("cart",{}),outlet=store.get("outlet",0),cat="",q="";
+
+// ================= SHOP =================
+async function loadProducts(path,tok){const r=await api(path+(outlet?`?outlet=${outlet}`:""),null,tok);return r.rows}
+function productCard(p,c,pre){const n=c[p.id]||0;
+ return `<div class="card prod"><div class="pic">${p.img?`<img loading="lazy" alt="" src="${imgUrl(p)}">`:ICON}</div>
+ <h3>${esc(p.name)}${p.size?` <span class="mut" style="font-size:16px">${esc(p.size)}</span>`:""}</h3>
+ <div class="row"><span><b class="money" style="font-size:20px">${N(p.price)}</b>${p.list&&p.list>p.price?` <s class="mut sm money">${N(p.list)}</s>`:""}</span><span class="sm mut">${p.unit?"per "+esc(p.unit.toLowerCase()):""}</span></div>
+ <div class="sm" style="color:${p.avail<1?"var(--bad)":p.avail<10?"#9a6700":"var(--mut)"}">${!outlet?"Choose an outlet to see stock":p.avail<1?"Out of stock here":p.avail+" available"}${p.min>1?` · min ${p.min}`:""}</div>
+ ${n?`<div class="row"><div class="qty"><button data-${pre}m="${p.id}" aria-label="Fewer">−</button><input data-${pre}q="${p.id}" inputmode="numeric" value="${n}" aria-label="Quantity"><button data-${pre}p="${p.id}" aria-label="More">+</button></div><span class="money sm">${N(n*p.price)}</span></div>`
+  :`<button class="btn" data-${pre}p="${p.id}" ${outlet&&p.avail<1?"disabled":""}>Add to cart</button>`}</div>`}
+function cartOps(root,c,list,save,redraw){
+ const P=id=>list.find(p=>p.id===+id);
+ root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  const add=d.p||d.tp,sub=d.m||d.tm;
+  if(add){const p=P(add);const n=c[p.id]||0;const nx=n?n+1:Math.max(1,p.min);if(outlet&&nx>p.avail)return toast(`Only ${p.avail} available`);c[p.id]=nx}
+  else if(sub){const p=P(sub);c[p.id]--;if(c[p.id]<p.min||c[p.id]<1)delete c[p.id]}else return;save();redraw()});
+ root.addEventListener("change",e=>{const i=e.target.dataset.q||e.target.dataset.tq;if(!i)return;const p=P(i);let n=Math.floor(+e.target.value||0);
+  if(n<=0)delete c[p.id];else{if(n<p.min){n=p.min;toast(`Minimum order is ${p.min}`)}if(outlet&&n>p.avail){n=p.avail;toast(`Only ${p.avail} available`)}c[p.id]=n}save();redraw()})}
+function outletPicker(){return INFO.outlets.length>1?`<label class="f" style="max-width:360px"><span>Your outlet (stock and delivery are from here)</span><select id="oSel"><option value="0">Choose outlet…</option>${opts(INFO.outlets,outlet)}</select></label>`:""}
+function bindOutlet(after){const s=$("oSel");if(s)s.onchange=async()=>{outlet=+s.value;store.set("outlet",outlet);await after()}}
+async function shop(){
+ if(INFO.outlets.length===1&&!outlet){outlet=INFO.outlets[0].id;store.set("outlet",outlet)}
+ const m=$("main");
+ m.innerHTML=`<div class="stack" style="margin-bottom:14px"><h1>${esc(INFO.store.tagline||"Building materials")}</h1>${outletPicker()}
+  <input id="srch" type="search" placeholder="Search cement, rods, tiles…" value="${esc(q)}"><div class="chips" id="cats"></div></div><div class="grid" id="prods"><p class="mut">Loading products…</p></div>`;
+ bindOutlet(shop);
+ try{PRODS=await loadProducts("/products")}catch(e){$("prods").innerHTML=`<div class="msg bad">${esc(e.message)}</div>`;return}
+ for(const k in cart)if(!PRODS.find(p=>p.id===+k))delete cart[k];store.set("cart",cart);
+ const cats=[...new Set(PRODS.map(p=>p.cat).filter(Boolean))];
+ const draw=()=>{const list=PRODS.filter(p=>(!cat||p.cat===cat)&&(!q||(p.name+" "+(p.size||"")+" "+(p.cat||"")).toLowerCase().includes(q.toLowerCase())));
+  $("cats").innerHTML=cats.length>1?[["","All"],...cats.map(c=>[c,c])].map(([v,l])=>`<button data-c="${esc(v)}" class="${v===cat?"on":""}">${esc(l)}</button>`).join(""):"";
+  $("prods").innerHTML=list.length?list.map(p=>productCard(p,cart,"")).join(""):`<p class="mut">${PRODS.length?"Nothing matches your search.":"No products yet."}</p>`;drawBar()};
+ $("cats").onclick=e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;draw()}};
+ $("srch").oninput=e=>{q=e.target.value;draw()};
+ cartOps($("prods"),cart,PRODS,()=>store.set("cart",cart),draw);draw()}
+function cartTotal(c,list){return Object.entries(c).reduce((a,[k,n])=>{const p=list.find(x=>x.id===+k);return a+(p?p.price*n:0)},0)}
+function drawBar(){const n=Object.keys(cart).length;$("cartBar").hidden=!(route==="shop"&&n);$("cartN").textContent=n+" item"+(n===1?"":"s");$("cartT").textContent=N(cartTotal(cart,PRODS))}
+$("goCheck").onclick=()=>checkout();
+
+function fulfilForm(pre,showPay){
+ const ou=INFO.outlets.find(o=>o.id===outlet);const areas=INFO.areas.filter(a=>a.outlet_id===outlet);
+ return `${INFO.outlets.length>1?`<label class="f"><span>Outlet</span><select id="${pre}Out">${opts(INFO.outlets,outlet)}</select></label>`:""}
+ <b>How do you want your goods?</b>
+ <label class="opt"><input type="radio" name="${pre}how" value="delivery" ${areas.length?"checked":"disabled"}><span><b>Deliver to my site</b><br><span class="sm mut">${areas.length?"Delivery fee depends on your area.":"This outlet doesn't deliver yet."}</span></span></label>
+ ${ou&&ou.pickup?`<label class="opt"><input type="radio" name="${pre}how" value="pickup" ${areas.length?"":"checked"}><span><b>I'll pick up at ${esc(ou.name)}</b><br><span class="sm mut">${esc(ou.address||"")} · no delivery fee</span></span></label>`:""}
+ <div id="${pre}Del" class="stack"><label class="f"><span>Delivery area</span><select id="${pre}Area">${areas.map(a=>`<option value="${a.id}">${esc(a.name)}: ${N(a.fee)}${a.eta?" · "+esc(a.eta):""}</option>`).join("")}</select></label>
+ <label class="f"><span>Site address</span><input id="${pre}Addr" placeholder="House number, street, landmark" value="${esc(store.get("addr",""))}"></label></div>
+ ${showPay?`<b>Payment</b>
+ ${INFO.online?`<label class="opt"><input type="radio" name="${pre}pay" value="online" checked><span><b>Pay online now</b><br><span class="sm mut">Card, bank transfer or USSD with Paystack.</span></span></label>`:""}
+ <label class="opt"><input type="radio" name="${pre}pay" value="later" ${INFO.online?"":"checked"}><span><b id="${pre}LaterT">Pay on delivery</b><br><span class="sm mut">Check your goods first, then pay by transfer, POS or cash.</span></span></label>`:""}`}
+function bindFulfil(pre,sub,redo){
+ const upd=()=>{const how=(document.querySelector(`[name=${pre}how]:checked`)||{}).value;const pick=how==="pickup";$(pre+"Del").hidden=pick;
+  const a=INFO.areas.find(x=>x.id===+($(pre+"Area")||{}).value);const fee=pick||!a?0:a.fee;if($(pre+"LaterT"))$(pre+"LaterT").textContent=pick?"Pay at pickup":"Pay on delivery";
+  $(pre+"Fee").textContent=N(fee);$(pre+"Tot").textContent=N(sub+fee)};
+ $("panel").onchange=e=>{if(e.target.id===pre+"Out"){outlet=+e.target.value;store.set("outlet",outlet);redo();return}upd()};upd()}
+function fulfilValues(pre){const how=(document.querySelector(`[name=${pre}how]:checked`)||{}).value;
+ if(!how)throw new Error("Choose delivery or pickup.");const addr=($(pre+"Addr")||{}).value||"";if(how==="delivery")store.set("addr",addr);
+ return {outlet_id:outlet,type:how,area_id:+(($(pre+"Area")||{}).value||0),addr,pay:(document.querySelector(`[name=${pre}pay]:checked`)||{}).value}}
+function checkout(){
+ if(!outlet)return toast("Choose your outlet first");
+ const lines=Object.entries(cart).map(([k,n])=>({p:PRODS.find(x=>x.id===+k),n})).filter(x=>x.p);const sub=cartTotal(cart,PRODS);
+ const me=store.get("me",{});
+ sheet(`<div class="row"><h2>Checkout</h2><button class="ghost" data-x>Close</button></div>
+ ${lines.map(x=>`<div class="line"><span>${x.n} × ${esc(x.p.name)} ${esc(x.p.size||"")}</span><b class="money">${N(x.n*x.p.price)}</b></div>`).join("")}
+ <form id="co" class="stack" style="margin-top:12px">
+  <label class="f"><span>Your name</span><input id="cN" required value="${esc(me.name||"")}" autocomplete="name"></label>
+  <label class="f"><span>Phone number</span><input id="cP" required inputmode="tel" value="${esc(me.phone||"")}" autocomplete="tel"></label>
+  <label class="f"><span>Email (optional, for your receipt)</span><input id="cE" type="email" value="${esc(me.email||"")}" autocomplete="email"></label>
+  ${fulfilForm("c",true)}
+  <div class="line" style="border:0"><span>Items</span><b class="money">${N(sub)}</b></div>
+  <div class="line" style="border:0;padding-top:0"><span>Delivery</span><b class="money" id="cFee"></b></div>
+  <div class="line" style="font-size:20px"><b>Total</b><b class="money" id="cTot"></b></div>
+  <div id="cMsg"></div><button class="btn" style="font-size:18px">Place order</button></form>`);
+ bindFulfil("c",sub,checkout);
+ $("co").onsubmit=async e=>{e.preventDefault();const b=e.submitter||e.target.querySelector("button.btn");
+  try{const v=fulfilValues("c");const body={name:$("cN").value,phone:$("cP").value,email:$("cE").value,...v,items:Object.entries(cart).map(([id,q])=>({id:+id,q}))};
+   store.set("me",{name:body.name,phone:body.phone,email:body.email});b.disabled=true;b.textContent="Placing order…";
+   const r=await api("/order",body);
+   if(r.pay_url){store.set("pending",r.no);location.href=r.pay_url;return}
+   cart={};store.set("cart",cart);saveMine(r.no,body.phone);done({no:r.no,code:r.code,total:r.total,type:v.type,paid:false});shop()}
+  catch(x){$("cMsg").innerHTML=`<div class="msg bad">${esc(x.message)}</div>`;b.disabled=false;b.textContent="Place order"}}}
+function saveMine(no,phone){const l=store.get("mine",[]);l.unshift({no,phone});store.set("mine",l.slice(0,20))}
+function done(o){const pick=o.type==="pickup";
+ const msg=`${INFO.store.name} order ${o.no}\nCode: ${o.code}\n${pick?"Show this code at the outlet to collect your goods.":"Give this code to the rider only after you've checked your goods"+(o.paid?".":" and paid.")}`;
+ sheet(`<h2>Order ${esc(o.no)} placed</h2>
+ <p>${o.paid?"Payment received. ":""}${pick?"Show this code at the outlet to collect your goods.":"Give this code to the rider only after you've checked your goods"+(o.paid?".":" and paid.")}</p>
+ <div class="code">${esc(o.code)}</div>
+ <p class="sm mut">Keep this code safe. It works once. Take a screenshot or send it to yourself on WhatsApp.</p>
+ <div class="stack"><a class="btn" href="${waLink(msg)}" target="_blank" rel="noopener">Send to my WhatsApp</a>
+ <button class="ghost" id="cpy">Copy code</button><button class="ghost" data-x>Done</button>
+ <p class="sm mut">Track this order any time under <b>Track</b> with your order number and phone.</p></div>`);
+ $("cpy").onclick=async()=>{try{await navigator.clipboard.writeText(o.code);toast("Code copied")}catch(e){toast("Couldn't copy, please write it down")}}}
+
+// ================= TRACK =================
+function track(){const mine=store.get("mine",[]);
+ $("main").innerHTML=`<div class="two"><div class="stack"><h1>Track your order</h1><form id="tf" class="card stack">
+ <label class="f"><span>Order number</span><input id="tNo" placeholder="e.g. ORD-1024" value="${esc((mine[0]||{}).no||"")}"></label>
+ <label class="f"><span>Phone number used for the order</span><input id="tPh" inputmode="tel" value="${esc((mine[0]||{}).phone||"")}"></label>
+ <button class="btn">Check</button><div id="tMsg"></div></form>
+ ${mine.length>1?`<div class="sm mut">Your recent orders: ${mine.map(m=>`<button class="link" data-no="${esc(m.no)}" data-ph="${esc(m.phone)}">${esc(m.no)}</button>`).join(" · ")}</div>`:""}</div><div id="tOut"></div></div>`;
+ const go=async(no,ph)=>{try{const r=await api("/track",{no,phone:ph});const o=r.order;
+  $("tOut").innerHTML=`<div class="card stack"><div class="row"><h2>${esc(o.no)}</h2>${stTag(o.status)}</div><div>${payTag(o)} <span class="sm mut">${day(o.created)}</span></div>
+  ${itemsHtml(o)}${o.fee?`<div class="line sm"><span>Delivery (${esc(o.area)})</span><span class="money">${N(o.fee)}</span></div>`:""}<div class="line"><b>Total</b><b class="money">${N(o.total)}</b></div>
+  ${o.code?`<div><div class="sm mut">Your code</div><div class="code">${esc(o.code)}</div></div>`:""}</div>`}catch(e){$("tOut").innerHTML=`<div class="msg bad">${esc(e.message)}</div>`}};
+ $("tf").onsubmit=e=>{e.preventDefault();go($("tNo").value.trim(),$("tPh").value)};
+ $("main").onclick=e=>{const b=e.target.closest("[data-no]");if(b)go(b.dataset.no,b.dataset.ph)};
+ if(mine[0])go(mine[0].no,mine[0].phone)}
+
+// ================= TRADE ACCOUNT =================
+let TT=store.get("ttok",""),TC=store.get("tcart",{}),TP=[];
+async function trade(){
+ const m=$("main");
+ if(!TT){m.innerHTML=`<div style="max-width:420px;margin:0 auto" class="stack"><h1>Trade account</h1><p class="mut">For approved contractors and regular buyers: your own prices, buy on credit and see your statement.</p>
+  <form class="card stack" id="tl"><label class="f"><span>Phone number</span><input id="tlP" inputmode="tel" autocomplete="tel"></label><label class="f"><span>PIN</span><input id="tlN" inputmode="numeric" type="password" autocomplete="current-password"></label><button class="btn">Log in</button><div id="tlM"></div></form>
+  <p class="sm mut">Want a trade account? Contact us${INFO.store.phone?` on ${esc(INFO.store.phone)}`:""}.</p></div>`;
+  $("tl").onsubmit=async e=>{e.preventDefault();try{TT=(await api("/trade/login",{phone:$("tlP").value,pin:$("tlN").value})).token;store.set("ttok",TT);trade()}catch(x){$("tlM").innerHTML=`<div class="msg bad">${esc(x.message)}</div>`}};return}
+ let D;try{D=await api("/trade/me",null,TT)}catch(e){if(e.status===401){TT="";store.del("ttok");return trade()}m.innerHTML=`<div class="msg bad">${esc(e.message)}</div>`;return}
+ if(INFO.outlets.length===1&&!outlet){outlet=INFO.outlets[0].id;store.set("outlet",outlet)}
+ const a=D.me,left=Math.max(0,a.limit-a.owed),pct=a.limit?Math.min(100,a.owed/a.limit*100):0;
+ m.innerHTML=`<div class="row" style="margin-bottom:12px"><div><h1>${esc(a.name)}</h1><span class="sm mut">Trade account${a.disc?` · ${a.disc}% off your prices`:""} · pay within ${a.terms} days</span></div><button class="ghost" id="tOut">Log out</button></div>
+ <div class="two"><div class="acct"><span style="color:#bdbcb5">You owe</span><div class="big money">${N(a.owed)}</div><div class="meter"><i style="width:${pct}%"></i></div>
+  <div class="row sm"><span>Credit limit ${N(a.limit)}</span><span>Available <b style="color:var(--y)">${N(left)}</b></span></div>
+  ${D.online&&a.owed>0?`<form id="tpf" class="row" style="flex-wrap:nowrap"><input id="tAmt" inputmode="numeric" placeholder="Amount (₦)" style="flex:1"><button class="btn">Pay now</button></form>`:""}
+  <span class="sm" style="color:#bdbcb5">You can also pay at any outlet. Staff will update your balance straight away.</span></div>
+ <div class="card"><div class="tabs" id="tTabs" style="margin-top:0"><button class="on" data-t="s">Statement</button><button data-t="o">My orders</button></div><div id="tBody"></div></div></div>
+ <h2 style="margin:22px 0 10px">Your prices</h2>${outletPicker()}<div class="grid" id="tProds" style="margin-top:10px"></div><div id="tCart"></div>`;
+ $("tOut").onclick=async()=>{try{await api("/logout",{},TT)}catch(e){}TT="";store.del("ttok");trade()};
+ const tab=t=>{document.querySelectorAll("#tTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  $("tBody").innerHTML=t==="s"?(D.stmt.length?`<div class="scroll"><table class="st"><thead><tr><th>Date</th><th>Details</th><th class="n">Bought</th><th class="n">Paid</th><th class="n">Balance</th></tr></thead><tbody>${D.stmt.map(r=>`<tr><td data-l="Date">${day(r.ts)}</td><td data-l="Details">${esc(r.descr)}</td><td class="n" data-l="Bought">${r.debit?N(r.debit):""}</td><td class="n" data-l="Paid" style="color:var(--ok)">${r.credit?N(r.credit):""}</td><td class="n" data-l="Balance"><b>${N(r.bal)}</b></td></tr>`).join("")}</tbody></table></div>`:`<p class="mut">No transactions yet.</p>`)
+   :(D.orders.length?D.orders.map(o=>`<div class="line"><span><b>${esc(o.no)}</b> ${stTag(o.status)}<br><span class="sm mut">${day(o.created)} · ${o.type==="pickup"?"Pickup":"Delivery"}</span>${o.code?`<br><span class="sm">Code: <b>${esc(o.code)}</b></span>`:""}</span><b class="money">${N(o.total)}</b></div>`).join(""):`<p class="mut">No orders yet.</p>`)};
+ $("tTabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b)tab(b.dataset.t)};tab("s");
+ const pf=$("tpf");if(pf)pf.onsubmit=async e=>{e.preventDefault();try{const r=await api("/trade/pay",{amount:+$("tAmt").value.replace(/\D/g,"")},TT);location.href=r.pay_url}catch(x){toast(x.message)}};
+ bindOutlet(trade);
+ try{TP=await loadProducts("/trade/products",TT)}catch(e){$("tProds").innerHTML=`<div class="msg bad">${esc(e.message)}</div>`;return}
+ for(const k in TC)if(!TP.find(p=>p.id===+k))delete TC[k];
+ const draw=()=>{$("tProds").innerHTML=TP.length?TP.map(p=>productCard(p,TC,"t")).join(""):`<p class="mut">No products yet.</p>`;
+  const sub=cartTotal(TC,TP),n=Object.keys(TC).length;
+  $("tCart").innerHTML=n?`<div class="card stack" style="margin-top:14px"><div class="row"><b>Order total</b><b class="money" style="font-size:22px">${N(sub)}</b></div>
+   <div class="row sm"><span class="mut">Credit available</span><span class="money">${N(left)}</span></div>${sub>left?`<div class="msg bad">This order is ${N(sub-left)} over your available credit.</div>`:""}
+   <button class="btn" id="tGo" ${sub>left?"disabled":""}>Continue</button></div>`:"";
+  const g=$("tGo");if(g)g.onclick=tradeCheckout};
+ cartOps($("tProds"),TC,TP,()=>store.set("tcart",TC),draw);draw();
+ function tradeCheckout(){if(!outlet)return toast("Choose your outlet first");const sub=cartTotal(TC,TP);
+  sheet(`<div class="row"><h2>Buy on credit</h2><button class="ghost" data-x>Close</button></div>
+  ${Object.entries(TC).map(([k,n])=>{const p=TP.find(x=>x.id===+k);return `<div class="line"><span>${n} × ${esc(p.name)} ${esc(p.size||"")}</span><b class="money">${N(n*p.price)}</b></div>`}).join("")}
+  <form id="tco" class="stack" style="margin-top:12px">${fulfilForm("t",false)}
+  <div class="line" style="border:0"><span>Items</span><b class="money">${N(sub)}</b></div><div class="line" style="border:0;padding-top:0"><span>Delivery</span><b class="money" id="tFee"></b></div>
+  <div class="line" style="font-size:20px"><b>Added to your balance</b><b class="money" id="tTot"></b></div><div id="tMsg"></div><button class="btn">Place order on credit</button></form>`);
+  bindFulfil("t",sub,tradeCheckout);
+  $("tco").onsubmit=async e=>{e.preventDefault();try{const v=fulfilValues("t");const r=await api("/trade/order",{...v,items:Object.entries(TC).map(([id,q])=>({id:+id,q}))},TT);
+   TC={};store.set("tcart",TC);done({no:r.no,code:r.code,type:v.type,paid:true});trade()}catch(x){$("tMsg").innerHTML=`<div class="msg bad">${esc(x.message)}</div>`}}}}
+
+// ================= STAFF =================
+let ST=store.get("stok",""),ME=null,stab="";
+const TABS={owner:[["dash","Dashboard"],["rel","Release"],["orders","Orders"],["stock","Stock"],["prod","Products"],["acct","Trade accounts"],["setup","Setup"]],
+ manager:[["dash","Dashboard"],["rel","Release"],["orders","Orders"],["jobs","Deliveries"],["stock","Stock"],["acct","Trade payments"]],
+ storekeeper:[["rel","Release"]],rider:[["jobs","My deliveries"]]};
+async function staff(){
+ const m=$("main");
+ if(!ST){m.innerHTML=`<div style="max-width:420px;margin:0 auto" class="stack"><h1>Staff login</h1><form class="card stack" id="sl"><label class="f"><span>Phone number</span><input id="slP" inputmode="tel" autocomplete="tel"></label><label class="f"><span>PIN</span><input id="slN" inputmode="numeric" type="password" autocomplete="current-password"></label><button class="btn">Log in</button><div id="slM"></div></form></div>`;
+  $("sl").onsubmit=async e=>{e.preventDefault();try{ST=(await api("/staff/login",{phone:$("slP").value,pin:$("slN").value})).token;store.set("stok",ST);staff()}catch(x){$("slM").innerHTML=`<div class="msg bad">${esc(x.message)}</div>`}};return}
+ try{ME=(await api("/staff/me",null,ST)).me}catch(e){if(e.status===401){ST="";store.del("stok");return staff()}m.innerHTML=`<div class="msg bad">${esc(e.message)}</div>`;return}
+ const tabs=TABS[ME.role]||[];if(!tabs.find(t=>t[0]===stab))stab=tabs[0][0];
+ m.innerHTML=`<div class="row"><div><h1>${esc(ME.name)}</h1><span class="sm mut">${esc(ME.role[0].toUpperCase()+ME.role.slice(1))} · ${esc(ME.outlet)}</span></div><button class="ghost" id="sOut">Log out</button></div>
+ <div class="tabs" id="sTabs">${tabs.length>1?tabs.map(t=>`<button data-s="${t[0]}" class="${t[0]===stab?"on":""}">${t[1]}</button>`).join(""):""}</div><div id="sBody"></div>`;
+ $("sOut").onclick=async()=>{try{await api("/logout",{},ST)}catch(e){}ST="";store.del("stok");staff()};
+ $("sTabs").onclick=e=>{const b=e.target.closest("[data-s]");if(b){stab=b.dataset.s;staff()}};
+ const fn={dash,rel,orders,jobs,stock,prod,acct,setup}[stab];
+ try{await fn($("sBody"))}catch(e){if(e.status===401){ST="";store.del("stok");return staff()}$("sBody").innerHTML=`<div class="msg bad">${esc(e.message)}</div>`}}
+const S=(p,b)=>api(p,b,ST);
+const outName=id=>(INFO.outlets.find(o=>o.id===id)||{}).name||"";
+const ownerOutlet=()=>ME.role==="owner"&&INFO.outlets.length>1?`<select id="vOut" style="max-width:260px"><option value="">All outlets</option>${opts(INFO.outlets,store.get("vout",0))}</select>`:"";
+const vq=()=>ME.role==="owner"&&store.get("vout",0)?`?outlet=${store.get("vout",0)}`:"";
+const bindVOut=()=>{const s=$("vOut");if(s)s.onchange=()=>{store.set("vout",+s.value||0);staff()}};
+
+async function dash(el){
+ const d=await S("/admin/dash"+vq());const c=d.counts||{};
+ el.innerHTML=`<div class="row" style="margin-bottom:10px">${ownerOutlet()}</div>
+ <div class="kpis">${[["Sales today",N(d.sales.today)],["Sales, last 7 days",N(d.sales.week)],["Awaiting release",c.new||0],["Out for delivery",c.out||0],...(ME.role==="owner"?[["Owed by trade customers",N(d.debt.t)]]:[])].map(k=>`<div class="card kpi"><span class="sm mut">${k[0]}</span><b class="money">${k[1]}</b></div>`).join("")}</div>
+ <div class="two" style="margin-top:14px">
+  <div class="card"><h3>Cash with riders</h3>${d.cash.length?d.cash.map(r=>`<div class="line"><span>${esc(r.name)} <span class="sm mut">(${r.n} order${r.n>1?"s":""})</span></span><span><b class="money">${N(r.t)}</b> <button class="ghost" data-cash="${r.id}" data-nm="${esc(r.name)}" data-t="${r.t}" style="min-height:36px">Received</button></span></div>`).join(""):`<p class="mut">No cash waiting to be handed in.</p>`}</div>
+  <div class="card"><h3>Low stock</h3>${d.low.length?d.low.map(r=>`<div class="line sm"><span>${esc(r.name)} ${esc(r.size||"")} <span class="mut">· ${esc(r.outlet)}</span></span><b style="color:${r.a<1?"var(--bad)":"#9a6700"}">${r.a}</b></div>`).join(""):`<p class="mut">Nothing running low.</p>`}</div>
+  ${d.refunds.length?`<div class="card"><h3>Refunds to check</h3>${d.refunds.map(r=>`<div class="line sm"><span>${esc(r.no)} · ${esc(r.note)}</span><b class="money">${N(r.total)}</b></div>`).join("")}</div>`:""}
+ </div>`;bindVOut();
+ el.onclick=async e=>{const b=e.target.closest("[data-cash]");if(!b)return;if(!(await confirmBox(`Confirm ${b.dataset.nm} handed in ${N(b.dataset.t)} cash?`)))return;await S("/admin/cash"+vq(),{rider_id:+b.dataset.cash});toast("Cash marked as received");staff()}}
+function confirmBox(t){return new Promise(res=>{sheet(`<p style="font-size:18px">${esc(t)}</p><div class="row"><button class="ghost" id="cfN">No</button><button class="btn" id="cfY">Yes</button></div>`);$("cfY").onclick=()=>{close();res(true)};$("cfN").onclick=()=>{close();res(false)}})}
+
+async function rel(el){
+ el.innerHTML=`<div class="two"><div class="card stack"><h3>Enter code</h3><p class="sm mut" style="margin:0">Pickup: the customer's code. Delivery: the release code on the dispatch slip.</p>
+  <form id="rf" class="row" style="flex-wrap:nowrap"><input id="rc" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="off" style="flex:1;font-size:22px;letter-spacing:.1em"><button class="btn">Find</button></form><div id="rOut"></div></div>
+  <div class="card"><div class="row"><h3>Waiting to be released</h3>${ownerOutlet()}</div><div id="rQ" class="stack" style="margin-top:8px"><p class="mut">Loading…</p></div></div></div>`;bindVOut();
+ const q=await S("/staff/queue"+vq());
+ $("rQ").innerHTML=q.rows.length?q.rows.map(o=>`<div class="slip"><div class="row"><b>${esc(o.no)}</b>${payTag(o)}</div><div class="sm">${esc(o.name)} · ${o.type==="pickup"?"Customer pickup":"Delivery to "+esc(o.area)}${ME.role==="owner"?" · "+esc(outName(o.outlet_id)):""}</div><div class="sm mut">${o.items.map(i=>i.q+" × "+esc(i.name)).join(", ")}</div>${o.rel_code?`<div class="sm" style="margin-top:4px">Release code: <b style="letter-spacing:.08em">${esc(o.rel_code)}</b></div>`:""}</div>`).join(""):`<p class="mut">Nothing waiting.</p>`;
+ $("rf").onsubmit=async e=>{e.preventDefault();const code=$("rc").value.replace(/\D/g,"");
+  try{const r=await S("/staff/find",{code});const o=r.order;
+   $("rOut").innerHTML=`<div class="slip stack"><div class="row"><b style="font-size:20px">${esc(o.no)}</b>${stTag(o.status)}</div>
+   <div>${esc(o.name)} · ${esc(o.phone)}</div><div class="sm mut">${o.type==="pickup"?"Customer pickup":"Delivery: "+esc(o.area)+", "+esc(o.addr)}</div>
+   <div>${itemsHtml(o)}</div><div class="row"><span>${payTag(o)}</span><b class="money">${N(o.total)}</b></div>
+   ${r.used?`<div class="msg bad">This code has already been used.</div>`:`
+   ${o.type==="pickup"&&!o.paid?`<label class="opt"><input type="checkbox" id="rPaid"><span><b>Payment received</b> (${N(o.total)})<select id="rHow" style="margin-top:6px"><option>Transfer</option><option>POS</option><option>Cash</option></select><span class="sm mut">For transfers, check the money is in the account first.</span></span></label>`:""}
+   ${o.type==="delivery"?`<label class="f"><span>Rider taking this order</span><select id="rRider">${r.riders.length?`<option value="">Choose rider…</option>`+opts(r.riders):`<option value="">No riders set up</option>`}</select></label>`:""}
+   <button class="btn" id="rGo">${o.type==="pickup"?"Release to customer":"Load and release to rider"}</button>`}<div id="rMsg"></div></div>`;
+   const g=$("rGo");if(g)g.onclick=async()=>{try{await S("/staff/release",{no:o.no,code,paid:$("rPaid")?$("rPaid").checked:false,how:$("rHow")?$("rHow").value:"",rider_id:$("rRider")?+$("rRider").value:0});toast("Released. Stock updated.");$("rc").value="";staff()}catch(x){$("rMsg").innerHTML=`<div class="msg bad">${esc(x.message)}</div>`}}}
+  catch(x){$("rOut").innerHTML=`<div class="msg bad">${esc(x.message)}</div>`}}}
+
+async function jobs(el){
+ const r=await S("/rider/jobs");
+ el.innerHTML=`${r.cash?`<div class="msg ok" style="margin-bottom:12px">Cash you're holding: ${N(r.cash)}. Hand it in at the outlet.</div>`:""}
+ <div class="two"><div class="stack" id="jL">${r.rows.length?r.rows.map(o=>`<button class="card" data-j="${esc(o.no)}" style="text-align:left;color:var(--ink);height:auto;padding:14px"><div class="row"><b>${esc(o.no)}</b>${payTag(o)}</div><div>${esc(o.name)} · ${esc(o.area)}</div><div class="sm mut">${esc(o.addr)}</div></button>`).join(""):`<p class="mut">No deliveries assigned to you right now.</p>`}</div><div id="jBox"></div></div>`;
+ el.onclick=e=>{const b=e.target.closest("[data-j]");if(!b)return;const o=r.rows.find(x=>x.no===b.dataset.j);
+  $("jBox").innerHTML=`<div class="card stack"><div class="row"><b style="font-size:20px">${esc(o.no)}</b>${payTag(o)}</div>
+  <div>${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div><div class="sm mut">${esc(o.area)}, ${esc(o.addr)}</div>${itemsHtml(o)}
+  <div class="row"><span>${o.paid?"Already paid":"Collect from customer"}</span><b class="money" style="font-size:20px">${o.paid?"₦0":N(o.total)}</b></div>
+  ${o.paid?"":`<label class="f"><span>How did the customer pay?</span><select id="jHow"><option value="">Choose…</option><option>Transfer</option><option>POS</option><option>Cash</option></select></label>`}
+  <label class="f"><span>Customer's code (after they check the goods${o.paid?"":" and pay"})</span><input id="jC" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:22px;letter-spacing:.1em"></label>
+  <button class="btn" id="jOk">Confirm delivery</button><button class="ghost" id="jRet">Customer rejected, bring back</button><div id="jMsg"></div></div>`;
+  $("jOk").onclick=async()=>{try{await S("/rider/deliver",{no:o.no,code:$("jC").value,how:$("jHow")?$("jHow").value:""});toast("Delivered");staff()}catch(x){$("jMsg").innerHTML=`<div class="msg bad">${esc(x.message)}</div>`}};
+  $("jRet").onclick=async()=>{if(!(await confirmBox("Bring the goods back to the outlet?")))return;try{await S("/rider/return",{no:o.no});toast("Marked returned. Stock added back.");staff()}catch(x){toast(x.message)}}}}
+
+async function orders(el){
+ el.innerHTML=`<div class="row" style="margin-bottom:10px"><input id="oq" type="search" placeholder="Order no., name or phone" style="max-width:300px"><select id="os" style="max-width:220px"><option value="">All statuses</option>${Object.entries(STAT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select>${ownerOutlet()}</div><div id="oL" class="card"><p class="mut">Loading…</p></div>`;bindVOut();
+ const load=async()=>{const p=new URLSearchParams(vq().slice(1));if($("oq").value)p.set("q",$("oq").value);if($("os").value)p.set("status",$("os").value);
+  const r=await S("/admin/orders?"+p);
+  $("oL").innerHTML=r.rows.length?`<table class="st"><thead><tr><th>Order</th><th>Customer</th><th>Type</th><th>Status</th><th class="n">Total</th></tr></thead><tbody>${r.rows.map(o=>`<tr data-o="${esc(o.no)}" style="cursor:pointer"><td data-l="Order"><b>${esc(o.no)}</b><br><span class="sm mut">${when(o.created)}</span></td><td data-l="Customer">${esc(o.name)}<br><span class="sm mut">${esc(o.phone)}</span></td><td data-l="Type">${o.type==="pickup"?"Pickup":"Delivery"}${o.acct_id?" · Trade":""}</td><td data-l="Status">${stTag(o.status)} ${payTag(o)}</td><td class="n" data-l="Total"><b class="money">${N(o.total)}</b></td></tr>`).join("")}</tbody></table>`:`<p class="mut">No orders found.</p>`};
+ let t;$("oq").oninput=()=>{clearTimeout(t);t=setTimeout(load,350)};$("os").onchange=load;await load();
+ $("oL").onclick=async e=>{const tr=e.target.closest("[data-o]");if(!tr)return;const r=await S("/admin/order/"+encodeURIComponent(tr.dataset.o));const o=r.order;
+  sheet(`<div class="row"><h2>${esc(o.no)}</h2><button class="ghost" data-x>Close</button></div><div class="stack" style="margin-top:8px"><div>${stTag(o.status)} ${payTag(o)}</div>
+  <div>${esc(o.name)} · ${esc(o.phone)}</div><div class="sm mut">${esc(outName(o.outlet_id))} · ${o.type==="pickup"?"Pickup":"Delivery: "+esc(o.area)+", "+esc(o.addr)}</div>
+  <div>${itemsHtml(o)}${o.fee?`<div class="line sm"><span>Delivery fee</span><span class="money">${N(o.fee)}</span></div>`:""}<div class="line"><b>Total</b><b class="money">${N(o.total)}</b></div></div>
+  ${o.note?`<div class="msg bad">${esc(o.note)}${/refund due/.test(o.note)?` <button class="ghost" id="oRf" style="min-height:34px">Mark refunded</button>`:""}</div>`:""}
+  <div class="sm"><b>History</b>${r.log.map(l=>`<div class="line"><span>${esc(l.text)}${l.by_name?` <span class="mut">· ${esc(l.by_name)}</span>`:""}</span><span class="mut" style="white-space:nowrap">${when(l.ts)}</span></div>`).join("")}</div>
+  ${["new","pending_pay"].includes(o.status)?`<button class="ghost" id="oCx" style="color:var(--bad)">Cancel order</button>`:""}</div>`);
+  const cx=$("oCx");if(cx)cx.onclick=async()=>{if(!(await confirmBox(`Cancel ${o.no}? Held stock goes back on sale.`)))return;try{await S("/admin/cancel",{no:o.no});toast("Order cancelled");staff()}catch(x){toast(x.message)}};
+  const rf=$("oRf");if(rf)rf.onclick=async()=>{await S("/admin/refunded",{no:o.no});toast("Marked refunded");close();load()}}}
+
+async function stock(el){
+ const r=await S("/admin/products");const outs=ME.role==="owner"?INFO.outlets:INFO.outlets.filter(o=>o.id===ME.outlet_id);
+ const sel=store.get("sout",0)&&outs.find(o=>o.id===store.get("sout",0))?store.get("sout",0):(outs[0]||{}).id;
+ const st=new Map(r.stock.filter(s=>s.outlet_id===sel).map(s=>[s.product_id,s]));
+ el.innerHTML=outs.length?`<div class="row" style="margin-bottom:10px">${outs.length>1?`<select id="sO" style="max-width:280px">${opts(outs,sel)}</select>`:`<b>${esc(outs[0].name)}</b>`}<span class="sm mut">"In store" includes items on hold for orders not yet released.</span></div>
+ <div class="card"><table class="st"><thead><tr><th>Product</th><th class="n">In store</th><th class="n">On hold</th><th class="n">Available</th><th>Update</th></tr></thead><tbody>
+ ${r.rows.filter(p=>p.active).map(p=>{const s=st.get(p.id)||{qty:0,held:0};return `<tr><td data-l="Product">${esc(p.name)} <span class="mut">${esc(p.size||"")}</span></td><td class="n" data-l="In store">${s.qty}</td><td class="n" data-l="On hold">${s.held||""}</td><td class="n" data-l="Available"><b>${s.qty-s.held}</b></td>
+ <td data-l="Update"><span class="row" style="flex-wrap:nowrap;gap:6px"><input data-sn="${p.id}" inputmode="numeric" placeholder="±" style="width:80px"><button class="ghost" data-sa="${p.id}" style="min-height:40px;padding:0 10px">Add</button><button class="ghost" data-ss="${p.id}" style="min-height:40px;padding:0 10px">Set</button></span></td></tr>`}).join("")}
+ </tbody></table><p class="sm mut">Add: new delivery from supplier (use minus for damaged or lost). Set: after counting what's in the store.</p></div>`:`<p class="mut">Add an outlet in Setup first.</p>`;
+ const so=$("sO");if(so)so.onchange=()=>{store.set("sout",+so.value);staff()};
+ el.onclick=async e=>{const b=e.target.closest("[data-sa],[data-ss]");if(!b)return;const pid=+(b.dataset.sa||b.dataset.ss);const inp=el.querySelector(`[data-sn="${pid}"]`);const n=parseInt(inp.value,10);
+  if(!Number.isFinite(n))return toast("Type a number first");try{await S("/admin/stock",{outlet_id:sel,product_id:pid,n,mode:b.dataset.sa?"add":"set"});toast("Stock updated");staff()}catch(x){toast(x.message)}}}
+
+async function prod(el){
+ const r=await S("/admin/products");
+ el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn" id="pNew">+ Add product</button><button class="ghost" id="pImp">Paste from product sheet</button></div>
+ <div class="card"><table class="st"><thead><tr><th>Product</th><th>Category</th><th class="n">Price</th><th class="n">Trade price</th><th>Status</th></tr></thead><tbody>${r.rows.map(p=>`<tr data-p="${p.id}" style="cursor:pointer"><td data-l="Product"><b>${esc(p.name)}</b> <span class="mut">${esc(p.size||"")}</span>${p.unit?`<br><span class="sm mut">per ${esc(p.unit)}${p.min_qty>1?` · min ${p.min_qty}`:""}</span>`:""}</td><td data-l="Category">${esc(p.cat||"")}</td><td class="n" data-l="Price">${N(p.price)}</td><td class="n" data-l="Trade price">${p.trade_price?N(p.trade_price):""}</td><td data-l="Status">${p.active?(p.has_img?"On sale":"On sale · no photo"):"Hidden"}</td></tr>`).join("")||`<tr><td colspan="5" class="mut">No products yet. Add one or paste from the product sheet.</td></tr>`}</tbody></table></div>`;
+ const edit=p=>{p=p||{active:1,min_qty:1};let img;
+  sheet(`<div class="row"><h2>${p.id?"Edit product":"New product"}</h2><button class="ghost" data-x>Close</button></div><form id="pf" class="stack" style="margin-top:10px">
+  <label class="f"><span>Name</span><input id="pN" value="${esc(p.name||"")}" required></label>
+  <div class="two" style="gap:10px"><label class="f"><span>Size or type</span><input id="pS" value="${esc(p.size||"")}" placeholder="50kg bag, 12mm…"></label><label class="f"><span>Category</span><input id="pC" value="${esc(p.cat||"")}" list="cats"></label></div>
+  <datalist id="cats">${[...new Set(r.rows.map(x=>x.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+  <div class="two" style="gap:10px"><label class="f"><span>Sold per</span><input id="pU" value="${esc(p.unit||"")}" placeholder="Bag, length, tonne…"></label><label class="f"><span>Minimum order</span><input id="pM" inputmode="numeric" value="${p.min_qty||1}"></label></div>
+  <div class="two" style="gap:10px"><label class="f"><span>Price (₦)</span><input id="pP" inputmode="numeric" value="${p.price||""}" required></label><label class="f"><span>Trade price (₦, optional)</span><input id="pT" inputmode="numeric" value="${p.trade_price||""}"></label></div>
+  <label class="f"><span>Notes shown to customers (optional)</span><input id="pO" value="${esc(p.notes||"")}"></label>
+  <label class="f"><span>Photo</span><input id="pI" type="file" accept="image/*"></label>${p.has_img?`<img alt="" src="${API}/img/${p.id}?v=${p.imgv}" style="max-width:160px;border-radius:10px">`:""}
+  <label class="chk"><input type="checkbox" id="pA" ${p.active?"checked":""}> On sale</label><div id="pMsg"></div><button class="btn">Save</button></form>`);
+  $("pI").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await shrink(f);toast("Photo ready")}catch(x){toast("Couldn't read that photo")}};
+  $("pf").onsubmit=async e=>{e.preventDefault();try{await S("/admin/product",{id:p.id,name:$("pN").value,size:$("pS").value,cat:$("pC").value,unit:$("pU").value,min_qty:+$("pM").value,price:+$("pP").value.replace(/\D/g,""),trade_price:+$("pT").value.replace(/\D/g,""),notes:$("pO").value,active:$("pA").checked,...(img?{img}:{})});close();toast("Saved");staff()}catch(x){$("pMsg").innerHTML=`<div class="msg bad">${esc(x.message)}</div>`}}};
+ $("pNew").onclick=()=>edit();el.querySelector("tbody").onclick=e=>{const t=e.target.closest("[data-p]");if(t)edit(r.rows.find(p=>p.id===+t.dataset.p))};
+ $("pImp").onclick=()=>{sheet(`<div class="row"><h2>Paste from product sheet</h2><button class="ghost" data-x>Close</button></div><div class="stack" style="margin-top:10px">
+  <p class="sm">In the product sheet, select the rows (from Product name to Notes) and copy them, then paste below. Products with the same name and size are updated, not doubled. The example row is skipped.</p>
+  <textarea id="iT" rows="8" placeholder="Paste rows here"></textarea>
+  <b class="sm">Stock columns belong to which outlet?</b>${[1,2,3].map(k=>`<label class="f"><span>"Stock: Outlet ${k}" column</span><select id="iO${k}"><option value="0">Ignore this column</option>${opts(INFO.outlets,INFO.outlets[k-1]&&INFO.outlets[k-1].id)}</select></label>`).join("")}
+  <div id="iM"></div><button class="btn" id="iGo">Import</button></div>`);
+  $("iGo").onclick=async()=>{try{const r=await S("/admin/import",{text:$("iT").value,outlets:[1,2,3].map(k=>+$("iO"+k).value)});$("iM").innerHTML=`<div class="msg ok">${r.added} added, ${r.updated} updated${r.skipped.length?`, ${r.skipped.length} skipped (${esc(r.skipped.slice(0,5).join(", "))})`:""}.</div>`;toast("Imported")}catch(x){$("iM").innerHTML=`<div class="msg bad">${esc(x.message)}</div>`}};
+  $("sheet").addEventListener("click",function f(e){if(e.target.closest("[data-x]")){$("sheet").removeEventListener("click",f);staff()}})}}
+function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const s=Math.min(1,800/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let q=.82,d;do{d=c.toDataURL("image/jpeg",q);q-=.1}while(d.length>380000&&q>.3);res(d)};im.src=fr.result};fr.readAsDataURL(file)})}
+
+async function acct(el){
+ const own=ME.role==="owner";const r=await S("/admin/accounts");
+ el.innerHTML=`<div class="two"><div class="card stack"><h3>Record a payment</h3><p class="sm mut" style="margin:0">Customer paid at the outlet: enter their phone number and the amount.</p>
+  <form id="ap" class="stack"><input id="apP" inputmode="tel" placeholder="Customer's phone number"><input id="apA" inputmode="numeric" placeholder="Amount paid (₦)"><select id="apH"><option>Cash</option><option>POS</option><option>Transfer</option></select><button class="btn">Record payment</button></form><div id="apM"></div></div>
+  <div class="card"><div class="row"><h3>Trade accounts</h3>${own?`<button class="btn" id="aNew">+ New account</button>`:""}</div>
+  <table class="st" style="margin-top:8px"><thead><tr><th>Customer</th><th class="n">Owes</th><th class="n">Limit</th><th>Last paid</th></tr></thead><tbody>${r.rows.map(a=>`<tr data-a="${a.id}" style="cursor:pointer;${a.active?"":"opacity:.5"}"><td data-l="Customer"><b>${esc(a.name)}</b><br><span class="sm mut">${esc(a.phone)}</span></td><td class="n" data-l="Owes"><b class="money">${N(a.owed)}</b></td><td class="n" data-l="Limit">${N(a.limit_amt)}</td><td data-l="Last paid">${a.last_paid?day(a.last_paid):"Never"}</td></tr>`).join("")||`<tr><td colspan="4" class="mut">No trade accounts yet.</td></tr>`}</tbody></table></div></div>`;
+ $("ap").onsubmit=async e=>{e.preventDefault();try{const x=await S("/admin/account/pay",{phone:$("apP").value,amount:+$("apA").value.replace(/\D/g,""),how:$("apH").value});
+  const sms=`${INFO.store.name}: we received ${N(+$("apA").value.replace(/\D/g,""))} from ${x.name}. Your balance is now ${N(x.owed)}. Thank you.`;
+  $("apM").innerHTML=`<div class="msg ok">Recorded for ${esc(x.name)}. New balance ${N(x.owed)}.</div><a class="ghost" style="display:grid;place-items:center;min-height:44px;border-radius:10px;text-decoration:none;color:var(--ink);margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${esc(x.phone.replace(/^0/,"234"))}?text=${encodeURIComponent(sms)}">Send receipt on WhatsApp</a>`;$("apA").value=""}
+  catch(x){$("apM").innerHTML=`<div class="msg bad">${esc(x.message)}</div>`}};
+ const form=a=>{a=a||{active:1,terms:30,disc:0};sheet(`<div class="row"><h2>${a.id?"Edit account":"New trade account"}</h2><button class="ghost" data-x>Close</button></div><form id="af" class="stack" style="margin-top:10px">
+  <label class="f"><span>Business or customer name</span><input id="aN" value="${esc(a.name||"")}"></label><label class="f"><span>Contact person</span><input id="aC" value="${esc(a.contact||"")}"></label>
+  <label class="f"><span>Phone (used to log in)</span><input id="aP" inputmode="tel" value="${esc(a.phone||"")}"></label><label class="f"><span>${a.id?"New PIN (leave empty to keep)":"PIN (4 to 6 digits, give it to the customer)"}</span><input id="aK" inputmode="numeric"></label>
+  <div class="two" style="gap:10px"><label class="f"><span>Credit limit (₦)</span><input id="aL" inputmode="numeric" value="${a.limit_amt||""}"></label><label class="f"><span>Extra discount (%)</span><input id="aD" inputmode="numeric" value="${a.disc||0}"></label></div>
+  <div class="two" style="gap:10px"><label class="f"><span>Days to pay</span><input id="aT" inputmode="numeric" value="${a.terms}"></label>${a.id?"":`<label class="f"><span>Amount owed now (₦)</span><input id="aO" inputmode="numeric" placeholder="0"></label>`}</div>
+  <p class="sm mut" style="margin:0">Prices: trade price from the product list (or normal price if none), minus the extra discount.</p>
+  ${a.id?`<label class="chk"><input type="checkbox" id="aA" ${a.active?"checked":""}> Account active</label>`:""}<div id="aM"></div><button class="btn">Save</button></form>
+  ${a.id?`<div class="stack" style="margin-top:18px"><h3>Statement</h3><div id="aS" class="sm mut">Loading…</div><details><summary class="b">Adjust balance</summary><div class="stack" style="margin-top:8px"><input id="adA" inputmode="numeric" placeholder="Amount (₦), minus to reduce"><input id="adN" placeholder="Reason"><button class="ghost" id="adGo">Save adjustment</button></div></details></div>`:""}`);
+  $("af").onsubmit=async e=>{e.preventDefault();try{await S("/admin/account",{id:a.id,name:$("aN").value,contact:$("aC").value,phone:$("aP").value,pin:$("aK").value,limit:+$("aL").value.replace(/\D/g,""),disc:+$("aD").value,terms:+$("aT").value,opening:$("aO")?+$("aO").value.replace(/\D/g,""):0,active:$("aA")?$("aA").checked:true});close();toast("Saved");staff()}catch(x){$("aM").innerHTML=`<div class="msg bad">${esc(x.message)}</div>`}};
+  if(a.id){S("/admin/account/"+a.id).then(d=>{$("aS").innerHTML=d.stmt.map(l=>`<div class="line"><span>${day(l.ts)} · ${esc(l.descr)}${l.by_name?` <span class="mut">(${esc(l.by_name)})</span>`:""}</span><span class="money">${l.debit?"+"+N(l.debit):"−"+N(l.credit)} → <b>${N(l.bal)}</b></span></div>`).join("")||"No transactions."});
+   $("adGo").onclick=async()=>{try{const v=$("adA").value.trim();await S("/admin/account/adjust",{id:a.id,amount:(v.startsWith("-")?-1:1)*+v.replace(/\D/g,""),note:$("adN").value});close();toast("Adjusted");staff()}catch(x){toast(x.message)}}}};
+ const nb=$("aNew");if(nb)nb.onclick=()=>form();
+ el.querySelector("tbody").onclick=e=>{const t=e.target.closest("[data-a]");if(!t)return;if(own)form(r.rows.find(a=>a.id===+t.dataset.a));else{$("apP").value=r.rows.find(a=>a.id===+t.dataset.a).phone;$("apA").focus()}}}
+
+async function setup(el){
+ const d=await S("/admin/setup");const s=d.settings;
+ el.innerHTML=`${d.online?"":`<div class="msg bad" style="margin-bottom:12px">Online payment is off until the Paystack key is added to the server. Customers can still order with pay on delivery or pay at pickup.</div>`}
+ <div class="two"><form class="card stack" id="gf"><h3>Store details</h3>
+  ${[["name","Store name"],["tagline","Headline on the shop"],["phone","Phone"],["whatsapp","WhatsApp number"],["email","Email"],["prefix","Order number prefix (2 to 5 letters)"]].map(([k,l])=>`<label class="f"><span>${l}</span><input data-k="${k}" value="${esc(s[k]??"")}"></label>`).join("")}
+  <label class="f"><span>About us</span><textarea data-k="about" rows="3">${esc(s.about||"")}</textarea></label><label class="f"><span>Returns and refunds policy</span><textarea data-k="refund" rows="3">${esc(s.refund||"")}</textarea></label>
+  <div class="two" style="gap:10px"><label class="f"><span>Cancel uncollected pay-later orders after (days)</span><input data-k="hold_days" inputmode="numeric" value="${s.hold_days}"></label><label class="f"><span>Largest pay-on-delivery order (₦, 0 = no limit)</span><input data-k="pod_max" inputmode="numeric" value="${s.pod_max}"></label></div>
+  <label class="f"><span>Warn me when stock falls to</span><input data-k="low" inputmode="numeric" value="${s.low}"></label><button class="btn">Save store details</button></form>
+ <div class="stack"><div class="card"><div class="row"><h3>Outlets</h3><button class="ghost" id="oNew">+ Add</button></div>${d.outlets.map(o=>`<div class="line" data-ol="${o.id}" style="cursor:pointer;${o.active?"":"opacity:.5"}"><span><b>${esc(o.name)}</b><br><span class="sm mut">${esc(o.address||"")}${o.pickup?" · pickup":""}</span></span><span class="sm">Edit</span></div>`).join("")||`<p class="mut">Add your first outlet.</p>`}</div>
+ <div class="card"><div class="row"><h3>Delivery areas</h3><button class="ghost" id="dNew">+ Add</button></div>${d.areas.map(a=>`<div class="line" data-ar="${a.id}" style="cursor:pointer;${a.active?"":"opacity:.5"}"><span><b>${esc(a.name)}</b><br><span class="sm mut">from ${esc((d.outlets.find(o=>o.id===a.outlet_id)||{}).name||"?")}${a.eta?" · "+esc(a.eta):""}</span></span><b class="money">${N(a.fee)}</b></div>`).join("")||`<p class="mut">No delivery areas yet.</p>`}</div>
+ <div class="card"><div class="row"><h3>Staff</h3><button class="ghost" id="fNew">+ Add</button></div>${d.staff.map(f=>`<div class="line" data-sf="${f.id}" style="cursor:pointer;${f.active?"":"opacity:.5"}"><span><b>${esc(f.name)}</b> <span class="sm mut">${esc(f.phone)}</span><br><span class="sm mut">${esc(f.role)}${f.outlet_id?" · "+esc((d.outlets.find(o=>o.id===f.outlet_id)||{}).name||""):""}</span></span><span class="sm">Edit</span></div>`).join("")}</div></div></div>`;
+ $("gf").onsubmit=async e=>{e.preventDefault();const b={};e.target.querySelectorAll("[data-k]").forEach(i=>b[i.dataset.k]=i.value);try{await S("/admin/settings",b);await loadInfo();toast("Saved")}catch(x){toast(x.message)}};
+ const ed=(title,fields,path,obj)=>{sheet(`<div class="row"><h2>${title}</h2><button class="ghost" data-x>Close</button></div><form id="ef" class="stack" style="margin-top:10px">${fields}<div id="eM"></div><button class="btn">Save</button></form>`);
+  $("ef").onsubmit=async e=>{e.preventDefault();try{await S(path,obj());close();await loadInfo();toast("Saved");staff()}catch(x){$("eM").innerHTML=`<div class="msg bad">${esc(x.message)}</div>`}}};
+ const outlet=o=>{o=o||{pickup:1,active:1};ed(o.id?"Edit outlet":"New outlet",`<label class="f"><span>Outlet name</span><input id="xN" value="${esc(o.name||"")}"></label><label class="f"><span>Address</span><input id="xA" value="${esc(o.address||"")}"></label><label class="f"><span>Phone</span><input id="xP" value="${esc(o.phone||"")}"></label><label class="f"><span>Google Maps link</span><input id="xM" value="${esc(o.map||"")}"></label><label class="chk"><input type="checkbox" id="xK" ${o.pickup?"checked":""}> Customers can pick up here</label><label class="chk"><input type="checkbox" id="xV" ${o.active?"checked":""}> Open (shown to customers)</label>`,"/admin/outlet",()=>({id:o.id,name:$("xN").value,address:$("xA").value,phone:$("xP").value,map:$("xM").value,pickup:$("xK").checked,active:$("xV").checked}))};
+ const area=a=>{a=a||{active:1};ed(a.id?"Edit delivery area":"New delivery area",`<label class="f"><span>Area name</span><input id="xN" value="${esc(a.name||"")}"></label><label class="f"><span>Delivery fee (₦)</span><input id="xF" inputmode="numeric" value="${a.fee??""}"></label><label class="f"><span>Delivered from</span><select id="xO">${opts(d.outlets,a.outlet_id)}</select></label><label class="f"><span>Usual delivery time</span><input id="xE" value="${esc(a.eta||"")}" placeholder="Same day, next day…"></label><label class="chk"><input type="checkbox" id="xV" ${a.active?"checked":""}> Active</label>`,"/admin/area",()=>({id:a.id,name:$("xN").value,fee:+$("xF").value.replace(/\D/g,""),outlet_id:+$("xO").value,eta:$("xE").value,active:$("xV").checked}))};
+ const person=f=>{f=f||{active:1,role:"storekeeper"};ed(f.id?"Edit staff":"New staff",`<label class="f"><span>Name</span><input id="xN" value="${esc(f.name||"")}"></label><label class="f"><span>Phone (used to log in)</span><input id="xP" inputmode="tel" value="${esc(f.phone||"")}"></label><label class="f"><span>Role</span><select id="xR">${["manager","storekeeper","rider"].concat(f.role==="owner"?["owner"]:[]).map(r=>`<option${r===f.role?" selected":""}>${r}</option>`).join("")}</select></label><label class="f"><span>Outlet</span><select id="xO"><option value="">${f.role==="rider"?"Any outlet":"Choose…"}</option>${opts(d.outlets,f.outlet_id)}</select></label><label class="f"><span>${f.id?"New PIN (leave empty to keep)":"PIN (4 to 6 digits)"}</span><input id="xK" inputmode="numeric"></label><label class="chk"><input type="checkbox" id="xV" ${f.active?"checked":""}> Can log in</label><p class="sm mut" style="margin:0">Managers: everything at their outlet except setup. Storekeepers: release goods. Riders: their deliveries.</p>`,"/admin/staff",()=>({id:f.id,name:$("xN").value,phone:$("xP").value,role:$("xR").value,outlet_id:+$("xO").value||null,pin:$("xK").value,active:$("xV").checked}))};
+ $("oNew").onclick=()=>outlet();$("dNew").onclick=()=>area();$("fNew").onclick=()=>person();
+ el.onclick=e=>{const t=e.target.closest("[data-ol],[data-ar],[data-sf]");if(!t)return;if(t.dataset.ol)outlet(d.outlets.find(x=>x.id===+t.dataset.ol));if(t.dataset.ar)area(d.areas.find(x=>x.id===+t.dataset.ar));if(t.dataset.sf)person(d.staff.find(x=>x.id===+t.dataset.sf))}}
+
+// ================= ROUTER =================
+async function loadInfo(){INFO=await api("/info");$("sName").textContent=INFO.store.name;document.title=INFO.store.name;if(outlet&&!INFO.outlets.find(o=>o.id===outlet)){outlet=0;store.set("outlet",0)}}
+async function go(){const h=location.hash.slice(1);route=["track","trade","staff"].includes(h)?h:"shop";
+ document.querySelectorAll("nav.top a").forEach(a=>a.classList.toggle("on",a.dataset.r===route));$("main").onclick=null;close();drawBar();
+ if(route==="shop")return shop();if(route==="track")return track();if(route==="trade")return trade();return staff()}
+async function boot(){
+ if(API.includes("YOUR-NAME")){$("main").innerHTML=`<div class="msg bad">Set your Worker address in index.html (const API) to connect the store.</div>`;return}
+ try{await loadInfo()}catch(e){$("main").innerHTML=`<div class="msg bad">Couldn't reach the store. ${esc(e.message)}</div>`;return}
+ const p=new URLSearchParams(location.search),ref=p.get("reference")||p.get("trxref");
+ if(ref){history.replaceState(null,"",location.pathname+(p.get("k")==="trade"?"#trade":location.hash));
+  try{const r=await api("/pay/verify",{reference:ref});if(r.kind==="order"){const o=r.order;cart={};store.set("cart",cart);saveMine(o.no,o.phone);await go();done({no:o.no,code:o.code,type:o.type,paid:true});return}
+   toast("Payment received. Your balance is updated.")}catch(e){toast(e.message)}}
+ go()}
+window.addEventListener("hashchange",go);
+boot();
+}
+</script>
+</body>
+</html>
